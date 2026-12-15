@@ -1,9 +1,8 @@
 import gsap from 'gsap';
-import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
-gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+gsap.registerPlugin(ScrollTrigger);
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
@@ -36,22 +35,27 @@ export function useReducedMotion(): boolean {
 }
 
 /* ============================================================================
-   0. smoothScrollToTarget — GSAP ScrollToPlugin smooth anchor & back-to-top
+   0. smoothScrollToTarget — Reliable cross-browser/DPI-safe anchor & top scroll
    ============================================================================ */
+function performWindowScroll(top: number, behavior: ScrollBehavior) {
+  const targetY = Math.max(0, Math.round(top));
+  try {
+    window.scrollTo({ top: targetY, behavior });
+  } catch {
+    window.scrollTo(0, targetY);
+  }
+}
+
 export function smoothScrollToTarget(target: string | number, offsetY = 88) {
   if (typeof window === 'undefined') return;
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  gsap.killTweensOf(window);
+  const reduced =
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia(REDUCED_MOTION_QUERY).matches;
+  const behavior: ScrollBehavior = reduced ? 'auto' : 'smooth';
 
   if (typeof target === 'number') {
-    if (reduced) {
-      window.scrollTo(0, target);
-      return;
-    }
-    gsap.to(window, {
-      duration: 0.8,
-      scrollTo: { y: target, autoKill: true },
-      ease: 'power3.inOut',
-    });
+    performWindowScroll(target, behavior);
     return;
   }
 
@@ -59,16 +63,21 @@ export function smoothScrollToTarget(target: string | number, offsetY = 88) {
   const el = document.querySelector(selector);
   if (!el) return;
 
-  if (reduced) {
-    el.scrollIntoView();
+  if (selector === '#home') {
+    performWindowScroll(0, behavior);
     return;
   }
 
-  gsap.to(window, {
-    duration: 0.85,
-    scrollTo: { y: el, offsetY, autoKill: true },
-    ease: 'power3.out',
-  });
+  const currentScrollY =
+    window.scrollY ||
+    window.pageYOffset ||
+    document.documentElement.scrollTop ||
+    0;
+  const targetTop = Math.max(
+    0,
+    Math.round(el.getBoundingClientRect().top + currentScrollY - offsetY)
+  );
+  performWindowScroll(targetTop, behavior);
 }
 
 /* ============================================================================
@@ -574,34 +583,6 @@ export function SotActionButton({
   variant = 'primary',
   className = '',
 }: SotActionButtonProps) {
-  const prefersReducedMotion = useReducedMotion();
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  const itemRef = useRef<HTMLDivElement>(null);
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (prefersReducedMotion || !wrapperRef.current || !itemRef.current) return;
-    const rect = wrapperRef.current.getBoundingClientRect();
-    const relX = e.clientX - rect.left;
-    const relY = e.clientY - rect.top;
-
-    gsap.to(itemRef.current, {
-      duration: 0.6,
-      x: ((relX - rect.width / 2) / rect.width) * 28,
-      y: ((relY - rect.height / 2) / rect.height) * 28,
-      ease: 'power2.out',
-    });
-  };
-
-  const handleMouseLeave = () => {
-    if (prefersReducedMotion || !itemRef.current) return;
-    gsap.to(itemRef.current, {
-      duration: 0.6,
-      x: 0,
-      y: 0,
-      ease: 'power2.out',
-    });
-  };
-
   const handleAnchorClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (href && href.startsWith('#')) {
       e.preventDefault();
@@ -635,18 +616,13 @@ export function SotActionButton({
   );
 
   return (
-    <div
-      ref={wrapperRef}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      className="wt-hover-btn-wrapper inline-block"
-    >
-      <div ref={itemRef} className="wt-hover-btn-item inline-block">
+    <div className="wt-hover-btn-wrapper inline-block">
+      <div className="wt-hover-btn-item inline-block">
         {href ? (
           <a
             href={href}
             onClick={handleAnchorClick}
-            className={`${baseClasses} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-gold ${className}`}
+            className={`${baseClasses} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-gold cursor-pointer ${className}`}
           >
             {innerContent}
           </a>

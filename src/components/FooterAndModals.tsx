@@ -140,7 +140,7 @@ export function Footer({ onOpenServiceModal, onOpenLegalModal }: FooterProps) {
                 key={link.href}
                 href={link.href}
                 onClick={(e) => handleAnchor(e, link.href)}
-                className="font-body text-body-sm text-dark-on-surface-variant hover:text-brand-gold"
+                className="font-body text-body-sm text-dark-on-surface-variant hover:text-brand-gold transition-colors cursor-pointer"
               >
                 {link.label}
               </a>
@@ -310,7 +310,7 @@ export function PortfolioLightboxModal({
         aria-modal="true"
         aria-labelledby="lightbox-portfolio-title"
         onClick={onClose}
-        className="fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-[#05080F]/90 backdrop-blur-sm"
+        className="fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-[#05080F]/90 backdrop-blur-sm overflow-y-auto"
       >
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
@@ -318,7 +318,7 @@ export function PortfolioLightboxModal({
           exit={{ opacity: 0, scale: 0.95 }}
           transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
           onClick={(e) => e.stopPropagation()}
-          className="w-full max-w-4xl rounded-2xl bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant shadow-2xl overflow-hidden flex flex-col"
+          className="my-auto w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant shadow-2xl flex flex-col"
         >
           {/* Media Frame */}
           <div className="relative bg-[#0B0F19] aspect-video max-h-[60vh] flex items-center justify-center overflow-hidden">
@@ -431,11 +431,11 @@ export function ServiceModal({
       aria-modal="true"
       aria-labelledby="modal-service-title"
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-brand-ink/70 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-brand-ink/70 backdrop-blur-xs overflow-y-auto"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-xl rounded-xl bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant shadow-2xl p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-md"
+        className="my-auto w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-xl bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant shadow-2xl p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-md"
       >
         <div className="flex items-start justify-between gap-gutter-md">
           <div>
@@ -626,11 +626,11 @@ export function LegalModal({ type, onClose }: LegalModalProps) {
       aria-modal="true"
       aria-labelledby="modal-legal-title"
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-brand-ink/70 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-brand-ink/70 backdrop-blur-xs overflow-y-auto"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg rounded-xl bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant shadow-2xl p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-md"
+        className="my-auto w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant shadow-2xl p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-md"
       >
         <div className="flex items-start justify-between gap-gutter-md">
           <div>

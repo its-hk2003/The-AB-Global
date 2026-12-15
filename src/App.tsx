@@ -73,6 +73,9 @@ export default function App() {
     SERVICES.find((s) => s.key === activeModalServiceKey) ?? null;
 
   const scrollToContactWithService = (serviceTitle: string) => {
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
     setActiveModalServiceKey(null);
     setActiveArticle(null);
     setActivePortfolioItem(null);

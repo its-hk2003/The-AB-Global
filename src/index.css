@@ -109,6 +109,9 @@ html.dark::-webkit-scrollbar-thumb {
 body {
   overflow-x: clip;
 }
+[id] {
+  scroll-margin-top: 92px;
+}
 
 @layer utilities {
   .text-display-lg {

@@ -1,6 +1,6 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { AnimatePresence, motion } from 'motion/react';
+import { motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import {
   IMAGES,
@@ -38,13 +38,11 @@ const SERVICE_TABS: { id: ServiceFilterCategory; label: string }[] = [
 
 /* SocialOnTable .project-block-four damped requestAnimationFrame (0.08 lerp) cursor-following badge + dual blur image wipe + Lightbox trigger */
 function PortfolioKineticCard({
-  ref,
   item,
   index,
   onOpenServiceModal,
   onOpenPortfolioLightbox,
 }: {
-  ref?: React.Ref<HTMLElement>;
   item: PortfolioItem;
   index: number;
   onOpenServiceModal: (key: ServiceKey) => void;
@@ -103,12 +101,9 @@ function PortfolioKineticCard({
 
   return (
     <motion.article
-      ref={ref}
-      layout
-      initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.92, y: 14 }}
-      animate={{ opacity: 1, scale: 1, y: 0 }}
-      exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.9, transition: { duration: 0.16 } }}
-      transition={{ duration: 0.32, delay: index * 0.05, ease: [0.22, 1, 0.36, 1] }}
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.28, delay: Math.min(index * 0.04, 0.2), ease: [0.22, 1, 0.36, 1] }}
       className="sot-project-card group flex flex-col justify-between gap-gutter-md p-gutter-md rounded-2xl bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant hover:border-brand-orange/80 transition-colors duration-200"
     >
       <div className="flex flex-col gap-gutter-md">
@@ -193,7 +188,7 @@ function PortfolioKineticCard({
   );
 }
 
-/* GSAP .des-portfolio-wrap / .des-portfolio-panel ScrollTrigger Pinned Stacking Showcase (from script-gsap.js) */
+/* CSS Sticky Stacked Showcase — safe on all laptop heights, DPI scales & zero pin overlap */
 function PortfolioStackedShowcase({
   items,
   onOpenPortfolioLightbox,
@@ -203,48 +198,13 @@ function PortfolioStackedShowcase({
   onOpenPortfolioLightbox: (item: PortfolioItem) => void;
   onOpenServiceModal: (key: ServiceKey) => void;
 }) {
-  const prefersReducedMotion = useReducedMotion();
-  const wrapRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const wrap = wrapRef.current;
-    if (!wrap || prefersReducedMotion || items.length < 2) return;
-
-    const ctx = gsap.context(() => {
-      const mm = gsap.matchMedia();
-      mm.add('(min-width: 1199px)', () => {
-        const panels = wrap.querySelectorAll('.des-portfolio-panel');
-        if (!panels.length) return;
-        gsap.set(panels, { scale: 1 });
-
-        panels.forEach((panel, index) => {
-          const isLast = index === panels.length - 1;
-          gsap.to(panel, {
-            scale: isLast ? 1 : 0.9,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: panel,
-              start: 'top 10%',
-              end: 'bottom 68%',
-              scrub: true,
-              pin: true,
-              pinSpacing: false,
-              endTrigger: wrap,
-            },
-          });
-        });
-      });
-    }, wrapRef);
-
-    return () => ctx.revert();
-  }, [prefersReducedMotion, items]);
-
   return (
-    <div ref={wrapRef} className="des-portfolio-wrap flex flex-col gap-gutter-xl">
+    <div className="des-portfolio-wrap relative flex flex-col gap-gutter-xl pb-4">
       {items.map((item, idx) => (
         <div
           key={item.id}
-          className="des-portfolio-panel rounded-2xl bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch"
+          style={{ zIndex: idx + 1 }}
+          className="des-portfolio-panel lg:sticky lg:top-28 rounded-2xl bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch"
         >
           <div className="lg:col-span-6 relative overflow-hidden min-h-[260px] lg:min-h-[360px]">
             <ResilientImage
@@ -314,6 +274,17 @@ export function ServicesAndPortfolio({
   const [spotlightImgHovered, setSpotlightImgHovered] = useState(false);
   const [portfolioFilter, setPortfolioFilter] = useState<PortfolioCategory>('all');
   const [portfolioViewMode, setPortfolioViewMode] = useState<'grid' | 'stacked'>('grid');
+
+  useEffect(() => {
+    const rafId = window.requestAnimationFrame(() => {
+      try {
+        ScrollTrigger.refresh();
+      } catch {
+        // ignore if ScrollTrigger unavailable in test environment
+      }
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [serviceFilter, serviceViewMode, portfolioFilter, portfolioViewMode]);
 
   const visibleServices =
     serviceFilter === 'all'
@@ -416,76 +387,72 @@ export function ServicesAndPortfolio({
           </div>
 
           {serviceViewMode === 'grid' ? (
-            /* 9 Service Cards Grid (.service-block-one + MixItUp staggered fade-scale filtering) */
-            <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
-              <AnimatePresence mode="popLayout">
-                {visibleServices.map((service, index) => {
-                  const serviceNum = service.code.slice(0, 2);
-                  return (
-                    <motion.article
-                      key={service.key}
-                      layout
-                      initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.92, y: 12 }}
-                      animate={{ opacity: 1, scale: 1, y: 0 }}
-                      exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.9, transition: { duration: 0.16 } }}
-                      transition={{ duration: 0.3, delay: (index % 3) * 0.045, ease: [0.22, 1, 0.36, 1] }}
-                      className="service-card-sot group relative flex flex-col justify-between gap-gutter-md p-gutter-lg rounded-[26px] bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant transition-all duration-200 ease-out hover:-translate-y-1 hover:shadow-md hover:border-brand-orange overflow-hidden"
-                    >
-                      <div className="flex flex-col gap-gutter-md">
-                        <div className="flex items-center justify-between">
-                          <div className="service-card-icon w-11 h-11 rounded-lg bg-light-primary-container dark:bg-dark-primary-container text-brand-navy dark:text-brand-orange flex items-center justify-center">
-                            <span className="material-symbols-outlined text-headline-md" aria-hidden="true">
-                              {service.fallbackIcon}
-                            </span>
-                          </div>
-                          <span className="font-headline text-display-md text-light-outline-variant/60 dark:text-dark-outline-variant/70 tabular-nums leading-none select-none">
-                            {serviceNum}
+            /* 9 Service Cards Grid (.service-block-one) */
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+              {visibleServices.map((service, index) => {
+                const serviceNum = service.code.slice(0, 2);
+                return (
+                  <motion.article
+                    key={service.key}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.28, delay: (index % 3) * 0.04, ease: [0.22, 1, 0.36, 1] }}
+                    className="service-card-sot group relative flex flex-col justify-between gap-gutter-md p-gutter-lg rounded-[26px] bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant transition-all duration-200 ease-out hover:-translate-y-1 hover:shadow-md hover:border-brand-orange overflow-hidden"
+                  >
+                    <div className="flex flex-col gap-gutter-md">
+                      <div className="flex items-center justify-between">
+                        <div className="service-card-icon w-11 h-11 rounded-lg bg-light-primary-container dark:bg-dark-primary-container text-brand-navy dark:text-brand-orange flex items-center justify-center">
+                          <span className="material-symbols-outlined text-headline-md" aria-hidden="true">
+                            {service.fallbackIcon}
                           </span>
                         </div>
-
-                        <div className="overflow-hidden rounded-xl">
-                          <ResilientImage
-                            src={service.image}
-                            alt={service.imageAlt}
-                            fallbackIcon={service.fallbackIcon}
-                            fallbackLabel={service.title}
-                            className="w-full h-40 object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                          />
-                        </div>
-
-                        <div className="service-card-content flex flex-col gap-gutter-xs">
-                          <span className="font-mono text-mono-sm text-brand-orange dark:text-brand-gold">
-                            {service.code}
-                          </span>
-                          <h3 className="font-headline text-title-lg text-brand-navy dark:text-dark-on-surface">
-                            {service.title}
-                          </h3>
-                          <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                            {service.description}
-                          </p>
-                        </div>
+                        <span className="font-headline text-display-md text-light-outline-variant/60 dark:text-dark-outline-variant/70 tabular-nums leading-none select-none">
+                          {serviceNum}
+                        </span>
                       </div>
 
-                      <footer className="pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
-                        <button
-                          type="button"
-                          onClick={() => onOpenServiceModal(service.key)}
-                          className="service-arrow-link inline-flex items-center gap-gutter-xs font-body text-label-lg text-brand-navy dark:text-brand-gold hover:text-brand-orange underline underline-offset-4 cursor-pointer"
+                      <div className="overflow-hidden rounded-xl">
+                        <ResilientImage
+                          src={service.image}
+                          alt={service.imageAlt}
+                          fallbackIcon={service.fallbackIcon}
+                          fallbackLabel={service.title}
+                          className="w-full h-40 object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                        />
+                      </div>
+
+                      <div className="service-card-content flex flex-col gap-gutter-xs">
+                        <span className="font-mono text-mono-sm text-brand-orange dark:text-brand-gold">
+                          {service.code}
+                        </span>
+                        <h3 className="font-headline text-title-lg text-brand-navy dark:text-dark-on-surface">
+                          {service.title}
+                        </h3>
+                        <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                          {service.description}
+                        </p>
+                      </div>
+                    </div>
+
+                    <footer className="pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+                      <button
+                        type="button"
+                        onClick={() => onOpenServiceModal(service.key)}
+                        className="service-arrow-link inline-flex items-center gap-gutter-xs font-body text-label-lg text-brand-navy dark:text-brand-gold hover:text-brand-orange underline underline-offset-4 cursor-pointer"
+                      >
+                        <span>View Details</span>
+                        <span
+                          className="material-symbols-outlined text-title-md transition-transform duration-150 group-hover:translate-x-1"
+                          aria-hidden="true"
                         >
-                          <span>View Details</span>
-                          <span
-                            className="material-symbols-outlined text-title-md transition-transform duration-150 group-hover:translate-x-1"
-                            aria-hidden="true"
-                          >
-                            arrow_forward
-                          </span>
-                        </button>
-                      </footer>
-                    </motion.article>
-                  );
-                })}
-              </AnimatePresence>
-            </motion.div>
+                          arrow_forward
+                        </span>
+                      </button>
+                    </footer>
+                  </motion.article>
+                );
+              })}
+            </div>
           ) : (
             /* SocialOnTable .service-block-two + .service-hover-image (Notched SVG Mask + qodef clip-path + swipe fill) */
             <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
@@ -633,11 +600,12 @@ export function ServicesAndPortfolio({
                 Every project represents a unique business goal. Explore our creative work, marketing campaigns, brand designs, video productions, and digital experiences.
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-gutter-sm self-start lg:self-end shrink-0">
-              {/* Grid vs GSAP .des-portfolio-wrap Stacked Showcase toggle */}
+            <div className="relative z-20 flex flex-wrap items-center gap-gutter-sm self-start lg:self-end shrink-0">
+              {/* Grid vs Sticky Stacked Showcase toggle */}
               <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-light-surface dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
                 <button
                   type="button"
+                  aria-pressed={portfolioViewMode === 'grid'}
                   onClick={() => setPortfolioViewMode('grid')}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md font-body text-label-md transition-colors cursor-pointer whitespace-nowrap ${
                     portfolioViewMode === 'grid'
@@ -652,6 +620,7 @@ export function ServicesAndPortfolio({
                 </button>
                 <button
                   type="button"
+                  aria-pressed={portfolioViewMode === 'stacked'}
                   onClick={() => setPortfolioViewMode('stacked')}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md font-body text-label-md transition-colors cursor-pointer whitespace-nowrap ${
                     portfolioViewMode === 'stacked'
@@ -672,7 +641,7 @@ export function ServicesAndPortfolio({
                   e.preventDefault();
                   smoothScrollToTarget('#contact');
                 }}
-                className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full border border-light-primary dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface-container-low text-light-primary dark:text-dark-on-surface font-body text-label-lg hover:border-brand-orange hover:text-brand-orange transition-colors duration-150 whitespace-nowrap shrink-0"
+                className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full border border-light-primary dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface-container-low text-light-primary dark:text-dark-on-surface font-body text-label-lg hover:border-brand-orange hover:text-brand-orange transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0"
               >
                 <span>Start a Project</span>
                 <span className="material-symbols-outlined text-title-md" aria-hidden="true">
@@ -718,19 +687,17 @@ export function ServicesAndPortfolio({
                 onOpenServiceModal={onOpenServiceModal}
               />
             ) : (
-              <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
-                <AnimatePresence mode="popLayout">
-                  {visiblePortfolio.map((item, idx) => (
-                    <PortfolioKineticCard
-                      key={item.id}
-                      item={item}
-                      index={idx}
-                      onOpenServiceModal={onOpenServiceModal}
-                      onOpenPortfolioLightbox={onOpenPortfolioLightbox}
-                    />
-                  ))}
-                </AnimatePresence>
-              </motion.div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+                {visiblePortfolio.map((item, idx) => (
+                  <PortfolioKineticCard
+                    key={item.id}
+                    item={item}
+                    index={idx}
+                    onOpenServiceModal={onOpenServiceModal}
+                    onOpenPortfolioLightbox={onOpenPortfolioLightbox}
+                  />
+                ))}
+              </div>
             )
           ) : (
             <div className="p-gutter-xl rounded-lg bg-light-surface dark:bg-dark-surface-container-low border border-dashed border-light-outline-variant dark:border-dark-outline-variant flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-lg">

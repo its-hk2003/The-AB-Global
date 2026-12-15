@@ -107,16 +107,24 @@ export function Header({
     }
   }, [searchOpen]);
 
-  // SocialOnTable mega-menu 120ms anti-flicker hover timer
-  const handleMegaEnter = () => {
+  // SocialOnTable mega-menu 120ms anti-flicker hover timer (mouse pointers only)
+  const openedByHoverRef = useRef(false);
+
+  const handleMegaEnter = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType && e.pointerType !== 'mouse') return;
     if (hoverCloseTimerRef.current) {
       window.clearTimeout(hoverCloseTimerRef.current);
       hoverCloseTimerRef.current = null;
     }
-    setServicesOpen(true);
+    if (!servicesOpen) {
+      openedByHoverRef.current = true;
+      setServicesOpen(true);
+    }
   };
 
-  const handleMegaLeave = () => {
+  const handleMegaLeave = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType && e.pointerType !== 'mouse') return;
+    openedByHoverRef.current = false;
     hoverCloseTimerRef.current = window.setTimeout(() => {
       setServicesOpen(false);
     }, 120);
@@ -291,10 +299,10 @@ export function Header({
 
             {/* Services Mega Menu v2 (.sot-mega-parent + .sot-mega-menu--v2) */}
             <div
-              className="sot-mega-parent"
+              className="sot-mega-parent relative z-20"
               ref={dropdownWrapperRef}
-              onMouseEnter={handleMegaEnter}
-              onMouseLeave={handleMegaLeave}
+              onPointerEnter={handleMegaEnter}
+              onPointerLeave={handleMegaLeave}
             >
               <button
                 type="button"
@@ -302,6 +310,11 @@ export function Header({
                 aria-controls="services-dropdown-menu"
                 onClick={(e) => {
                   e.stopPropagation();
+                  if (openedByHoverRef.current) {
+                    openedByHoverRef.current = false;
+                    setServicesOpen(true);
+                    return;
+                  }
                   setServicesOpen((prev) => !prev);
                 }}
                 className="inline-flex items-center gap-gutter-xs font-body text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-brand-orange transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer py-3"
@@ -320,15 +333,15 @@ export function Header({
               <div
                 ref={megaMenuRef}
                 id="services-dropdown-menu"
-                onMouseEnter={handleMegaEnter}
-                onMouseLeave={handleMegaLeave}
+                onPointerEnter={handleMegaEnter}
+                onPointerLeave={handleMegaLeave}
                 style={{
                   transform: `translate3d(calc(-50% + ${megaShiftX}px), ${servicesOpen ? 0 : 8}px, 0)`,
                 }}
                 className={`sot-mega-menu--v2 absolute left-1/2 top-full w-[min(920px,calc(100vw-32px))] bg-light-surface dark:bg-[#0B0B0B] p-6 z-50 transition-all duration-200 ${
                   servicesOpen
-                    ? 'opacity-100 pointer-events-auto visible'
-                    : 'opacity-0 pointer-events-none invisible'
+                    ? 'block opacity-100 pointer-events-auto visible'
+                    : 'hidden opacity-0 pointer-events-none invisible'
                 }`}
               >
                 <div className="grid grid-cols-3 gap-4">

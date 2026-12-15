@@ -402,4 +402,138 @@ describe('AB GLOBAL Website — Diagnostics, Security, Responsiveness & Validati
     );
     expect(fetchMock).not.toHaveBeenCalled();
   });
+
+  it('unmounts Preloader cleanly after intro or Skip Intro so no overlay ever blocks clicks', () => {
+    vi.useFakeTimers();
+    const { container } = render(<App />);
+
+    expect(container.querySelector('[aria-label="Loading AB GLOBAL"]')).not.toBeNull();
+
+    // Advance into exiting phase: pointer-events-none must immediately allow clicks underneath
+    act(() => {
+      vi.advanceTimersByTime(950);
+    });
+    const exitingOverlay = container.querySelector('[aria-label="Loading AB GLOBAL"]');
+    expect(exitingOverlay?.className).toContain('pointer-events-none');
+
+    // Complete intro: preloader is completely removed from DOM
+    act(() => {
+      vi.advanceTimersByTime(600);
+    });
+    expect(container.querySelector('[aria-label="Loading AB GLOBAL"]')).toBeNull();
+
+    cleanup();
+    render(<App />);
+    const skipButton = screen.getByRole('button', { name: /skip intro/i });
+    fireEvent.click(skipButton);
+    expect(screen.queryByRole('button', { name: /skip intro/i })).toBeNull();
+  });
+
+  it('handles all Header, Footer, Hero CTA, Portfolio Grid/Showcase/Start a Project, and Request Consultation clicks reliably', () => {
+    setupMatchMedia(true);
+    const scrollToSpy = vi.fn();
+    window.scrollTo = scrollToSpy;
+
+    const { container } = render(<App />);
+
+    // Mock distinct section positions to assert deterministic offset-adjusted coordinates
+    const sectionOffsets: Record<string, number> = {
+      home: 0,
+      about: 640,
+      services: 1400,
+      portfolio: 2400,
+      blog: 4800,
+      contact: 5600,
+    };
+    Object.entries(sectionOffsets).forEach(([id, top]) => {
+      const el = container.querySelector(`#${id}`);
+      if (el) {
+        vi.spyOn(el, 'getBoundingClientRect').mockReturnValue({
+          top,
+          bottom: top + 400,
+          left: 0,
+          right: 1200,
+          width: 1200,
+          height: 400,
+          x: 0,
+          y: top,
+          toJSON: () => ({}),
+        });
+      }
+    });
+
+    // 1. Header primary navigation links + Get Free Consultation
+    const header = container.querySelector('header.main-header') as HTMLElement;
+    const primaryNav = within(header).getByRole('navigation', { name: 'Primary navigation' });
+    for (const label of ['Home', 'About Us', 'Portfolio', 'Blog', 'Contact Us']) {
+      scrollToSpy.mockClear();
+      fireEvent.click(within(primaryNav).getByRole('link', { name: label }));
+      expect(scrollToSpy).toHaveBeenCalledTimes(1);
+    }
+
+    scrollToSpy.mockClear();
+    fireEvent.click(within(header).getByRole('link', { name: 'Get Free Consultation' }));
+    expect(scrollToSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ top: 5600 - 88, behavior: 'auto' })
+    );
+
+    // 2. Hero CTAs (Get Free Consultation & Explore Our Services)
+    const heroSection = container.querySelector('section#home') as HTMLElement;
+    scrollToSpy.mockClear();
+    fireEvent.click(within(heroSection).getByRole('link', { name: /Get Free Consultation/i }));
+    expect(scrollToSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ top: 5600 - 88 })
+    );
+
+    scrollToSpy.mockClear();
+    fireEvent.click(within(heroSection).getByRole('link', { name: /Explore Our Services/i }));
+    expect(scrollToSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ top: 1400 - 88 })
+    );
+
+    // 3. Portfolio Grid, Showcase, and Start a Project buttons
+    const portfolioSection = container.querySelector('section#portfolio') as HTMLElement;
+    const gridBtn = within(portfolioSection).getByRole('button', { name: 'Grid' });
+    const showcaseBtn = within(portfolioSection).getByRole('button', { name: 'Showcase' });
+
+    expect(portfolioSection.querySelectorAll('.sot-project-card').length).toBeGreaterThan(0);
+    fireEvent.click(showcaseBtn);
+    expect(showcaseBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(portfolioSection.querySelectorAll('.des-portfolio-panel').length).toBeGreaterThan(0);
+
+    fireEvent.click(gridBtn);
+    expect(gridBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(portfolioSection.querySelectorAll('.sot-project-card').length).toBeGreaterThan(0);
+
+    scrollToSpy.mockClear();
+    fireEvent.click(within(portfolioSection).getByRole('link', { name: /Start a Project/i }));
+    expect(scrollToSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ top: 5600 - 88 })
+    );
+
+    // 4. Service Modal -> Request Consultation scrolls to #contact and preselects service
+    const servicesSection = container.querySelector('section#services') as HTMLElement;
+    fireEvent.click(within(servicesSection).getByRole('button', { name: 'Open Meta Ads details' }));
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByRole('heading', { name: 'Meta Ads' })).toBeTruthy();
+
+    scrollToSpy.mockClear();
+    fireEvent.click(within(dialog).getByRole('button', { name: /Request Consultation/i }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(scrollToSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ top: 5600 - 88 })
+    );
+    expect(screen.getByRole('button', { name: /Service Required/i }).textContent).toContain('Meta Ads');
+
+    // 5. Footer Quick Links & Footer Service buttons
+    const footer = container.querySelector('footer') as HTMLElement;
+    for (const label of ['Home', 'About Us', 'Services', 'Portfolio', 'Blog', 'Contact Us']) {
+      scrollToSpy.mockClear();
+      fireEvent.click(within(footer).getByRole('link', { name: label }));
+      expect(scrollToSpy).toHaveBeenCalledTimes(1);
+    }
+
+    fireEvent.click(within(footer).getByRole('button', { name: 'Website Development' }));
+    expect(within(screen.getByRole('dialog')).getByRole('heading', { name: 'Website Development' })).toBeTruthy();
+  });
 });
