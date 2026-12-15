@@ -321,8 +321,11 @@ describe('AB GLOBAL Website — Diagnostics, Security, Responsiveness & Validati
     });
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    const [, requestInit] = fetchMock.mock.calls[0];
+    const [requestUrl, requestInit] = fetchMock.mock.calls[0];
+    expect(requestUrl).toBe('https://api.web3forms.com/submit');
     const submittedBody = JSON.parse(String(requestInit?.body));
+    expect(submittedBody.access_key).toBe('dc9c4b80-0b56-4c24-9c52-5beebfa77878');
+    expect(submittedBody['h-captcha-response']).toBe('verified-test-hcaptcha-token');
     expect(submittedBody.name).toBe('Hemraj Sharma');
     expect(submittedBody.email).toBe('hemraj@example.com');
     expect(submittedBody.phone).toBe('+91 9876543210');
@@ -535,5 +538,70 @@ describe('AB GLOBAL Website — Diagnostics, Security, Responsiveness & Validati
 
     fireEvent.click(within(footer).getByRole('button', { name: 'Website Development' }));
     expect(within(screen.getByRole('dialog')).getByRole('heading', { name: 'Website Development' })).toBeTruthy();
+  });
+
+  it('aborts slow enquiry requests after 8.5s timeout and keeps WhatsApp/Email fallback open past 10s', async () => {
+    vi.useFakeTimers();
+
+    const fetchMock = vi.fn().mockImplementation(
+      (_url: string, init?: RequestInit) =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => {
+            reject(new DOMException('The operation was aborted.', 'AbortError'));
+          });
+        })
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const { container } = render(<App />);
+    const form = container.querySelector('#inquiry-form') as HTMLFormElement;
+    const nameInput = form.querySelector('input[name="fullName"]') as HTMLInputElement;
+    const emailInput = form.querySelector('input[name="email"]') as HTMLInputElement;
+    const phoneInput = form.querySelector('input[name="phone"]') as HTMLInputElement;
+    const messageInput = form.querySelector('textarea[name="message"]') as HTMLTextAreaElement;
+
+    fireEvent.change(nameInput, { target: { value: 'Shaan Ansari' } });
+    fireEvent.change(emailInput, { target: { value: 'shaan@example.com' } });
+    fireEvent.change(phoneInput, { target: { value: '9876543210' } });
+    fireEvent.change(messageInput, {
+      target: { value: 'Need E-commerce Management support for our brand.' },
+    });
+
+    await act(async () => {
+      vi.advanceTimersByTime(1500);
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Verify Test hCaptcha' }));
+    await act(async () => {
+      fireEvent.submit(form);
+    });
+
+    // Verify Web3Forms payload includes access_key and h-captcha-response
+    const [requestUrl, requestInit] = fetchMock.mock.calls[0];
+    expect(requestUrl).toBe('https://api.web3forms.com/submit');
+    const submittedBody = JSON.parse(String(requestInit?.body));
+    expect(submittedBody.access_key).toBe('dc9c4b80-0b56-4c24-9c52-5beebfa77878');
+    expect(submittedBody['h-captcha-response']).toBe('verified-test-hcaptcha-token');
+
+    // Advance past 8.5s request timeout -> aborts cleanly instead of hanging indefinitely
+    await act(async () => {
+      vi.advanceTimersByTime(8600);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    const fallbackBanner = screen.getByRole('status');
+    expect(fallbackBanner.textContent).toContain('The email server took too long to respond');
+    expect(within(fallbackBanner).getByRole('link', { name: /Continue on WhatsApp/i })).toBeTruthy();
+    expect(within(fallbackBanner).getByRole('link', { name: /Send via Email/i })).toBeTruthy();
+
+    // Fallback banner stays visible past 10s so user can click WhatsApp or Email, and can be manually dismissed
+    await act(async () => {
+      vi.advanceTimersByTime(12000);
+    });
+    expect(screen.queryByRole('status')).not.toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: /Dismiss enquiry status/i }));
+    expect(screen.queryByRole('status')).toBeNull();
   });
 });

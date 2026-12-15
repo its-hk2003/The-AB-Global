@@ -46,7 +46,10 @@ const ENQUIRY_THROTTLE_KEY = 'abglobal_enquiry_hits';
 const THROTTLE_WINDOW_MS = 10 * 60 * 1000;
 const THROTTLE_MAX_HITS = 3;
 const AUTO_DISMISS_MS = 10_000;
-// Official Web3Forms free-tier public hCaptcha sitekey (configurable via VITE_HCAPTCHA_SITEKEY)
+// Official Web3Forms public access key & free-tier hCaptcha sitekey (overridable via env vars)
+const WEB3FORMS_ACCESS_KEY =
+  (import.meta.env.VITE_WEB3FORMS_ACCESS_KEY ?? '').trim() ||
+  'dc9c4b80-0b56-4c24-9c52-5beebfa77878';
 const WEB3FORMS_HCAPTCHA_SITEKEY =
   (import.meta.env.VITE_HCAPTCHA_SITEKEY ?? '').trim() ||
   '50b2fe65-b00b-4b9e-ad62-3ba471098be2';
@@ -164,7 +167,9 @@ export function ContactAndBlog({
   }, []);
 
   useEffect(() => {
-    if (!submittedSummary) return;
+    if (!submittedSummary || submittedSummary.deliveryStatus !== 'delivered') {
+      return;
+    }
     const timer = window.setTimeout(() => {
       setSubmittedSummary(null);
     }, AUTO_DISMISS_MS);
@@ -313,9 +318,15 @@ export function ContactAndBlog({
       return;
     }
 
-    const web3FormsKey = (import.meta.env.VITE_WEB3FORMS_ACCESS_KEY ?? '').trim();
+    const web3FormsKey = WEB3FORMS_ACCESS_KEY;
 
     setIsSubmitting(true);
+    const controller =
+      typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timeoutId = controller
+      ? window.setTimeout(() => controller.abort(), 8500)
+      : null;
+
     try {
       let delivered = false;
       let providerMessage = '';
@@ -327,6 +338,7 @@ export function ContactAndBlog({
             'Content-Type': 'application/json',
             Accept: 'application/json',
           },
+          signal: controller?.signal,
           body: JSON.stringify({
             access_key: web3FormsKey,
             subject: `New Website Enquiry: ${chosenService} — ${cleanName}`,
@@ -352,6 +364,8 @@ export function ContactAndBlog({
         delivered = Boolean(response.ok && data?.success === true);
         providerMessage = data?.message || '';
       } else {
+        const pageUrl =
+          typeof window !== 'undefined' ? window.location.href : '';
         const response = await fetch(
           `https://formsubmit.co/ajax/${encodeURIComponent(CONTACT_INFO.enquiryEmail)}`,
           {
@@ -360,6 +374,7 @@ export function ContactAndBlog({
               'Content-Type': 'application/json',
               Accept: 'application/json',
             },
+            signal: controller?.signal,
             body: JSON.stringify({
               name: cleanName,
               email: cleanEmail,
@@ -372,6 +387,8 @@ export function ContactAndBlog({
               _replyto: cleanEmail,
               _template: 'table',
               _captcha: 'false',
+              _honey: '',
+              ...(pageUrl ? { _url: pageUrl } : {}),
             }),
           }
         );
@@ -416,23 +433,29 @@ export function ContactAndBlog({
         scope: engagementScope,
         deliveryStatus: 'fallback',
         statusMessage: needsActivation
-          ? 'Email forwarding is awaiting one-time activation on abglobal0303@gmail.com. Meanwhile, please click "Continue on WhatsApp" or "Send via Email" below to reach us immediately.'
-          : 'Direct automated submission could not be confirmed right now. Please click "Continue on WhatsApp" or "Send via Email" below to send your enquiry instantly.',
+          ? 'Automated email forwarding needs a one-time confirmation in the AB GLOBAL inbox. Please click "Continue on WhatsApp" or "Send via Email" below to send your enquiry immediately.'
+          : 'Automated email delivery could not be confirmed right now. Please click "Continue on WhatsApp" or "Send via Email" below to send your enquiry instantly.',
         whatsappUrl,
         mailtoUrl,
       });
-    } catch {
+    } catch (err) {
+      const timedOut =
+        err instanceof DOMException && err.name === 'AbortError';
       setSubmittedSummary({
         name: cleanName,
         service: chosenService,
         scope: engagementScope,
         deliveryStatus: 'fallback',
-        statusMessage:
-          'Unable to reach the automated form service right now. Please send your prepared enquiry instantly via WhatsApp or your email app below.',
+        statusMessage: timedOut
+          ? 'The email server took too long to respond. Please click "Continue on WhatsApp" or "Send via Email" below to reach our Jaipur team immediately.'
+          : 'Unable to reach the automated form service right now. Please send your prepared enquiry instantly via WhatsApp or your email app below.',
         whatsappUrl,
         mailtoUrl,
       });
     } finally {
+      if (timeoutId !== null) {
+        window.clearTimeout(timeoutId);
+      }
       setIsSubmitting(false);
       setCaptchaToken('');
       try {
@@ -969,12 +992,24 @@ export function ContactAndBlog({
                         : 'bg-light-secondary-container dark:bg-dark-secondary-container border-brand-orange text-light-on-secondary-container dark:text-dark-on-secondary-container'
                     }`}
                   >
-                    <p>
-                      Thank you, <strong>{submittedSummary.name}</strong>! Your{' '}
-                      <strong>{submittedSummary.scope}</strong> inquiry for{' '}
-                      <strong>{submittedSummary.service}</strong> has been prepared.{' '}
-                      {submittedSummary.statusMessage}
-                    </p>
+                    <div className="flex items-start justify-between gap-gutter-sm">
+                      <p>
+                        Thank you, <strong>{submittedSummary.name}</strong>! Your{' '}
+                        <strong>{submittedSummary.scope}</strong> inquiry for{' '}
+                        <strong>{submittedSummary.service}</strong> has been prepared.{' '}
+                        {submittedSummary.statusMessage}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setSubmittedSummary(null)}
+                        aria-label="Dismiss enquiry status"
+                        className="inline-flex items-center justify-center w-7 h-7 rounded-full hover:bg-black/10 dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+                      >
+                        <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                          close
+                        </span>
+                      </button>
+                    </div>
                     {(submittedSummary.whatsappUrl || submittedSummary.mailtoUrl) && (
                       <div className="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
                         {submittedSummary.whatsappUrl && (
@@ -984,10 +1019,10 @@ export function ContactAndBlog({
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-brand-orange text-white font-body text-label-md hover:bg-brand-navy transition-colors whitespace-nowrap"
                           >
-                            <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                            <span className="material-symbols-outlined text-title-md text-white" aria-hidden="true">
                               chat
                             </span>
-                            <span>Continue on WhatsApp</span>
+                            <span className="text-white">Continue on WhatsApp</span>
                           </a>
                         )}
                         {submittedSummary.mailtoUrl && (
