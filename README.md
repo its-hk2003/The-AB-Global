@@ -62,9 +62,10 @@ git branch -M main
 git push -u origin main
 ```
 
-3. On GitHub, open **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
+3. On GitHub, open **Settings → Pages → Build and deployment → Source** and change it from **Deploy from a branch** to **GitHub Actions**.
+   > **Important:** If the Actions tab shows a run named `pages build and deployment` (`pages-build-deployment`), GitHub is still set to *Deploy from a branch* and serving unbuilt source code (which shows a blank white page). Once Source is set to **GitHub Actions**, look for the workflow named **`Deploy AB GLOBAL to GitHub Pages`**.
 4. *(Optional — Web3Forms Email Key)*: Go to **Settings → Secrets and variables → Actions → Secrets** and add `VITE_WEB3FORMS_ACCESS_KEY`. (Even without this secret, the enquiry form includes FormSubmit AJAX + instant WhatsApp and Email fallback.)
-5. Every push to `main` automatically runs typecheck, tests, Vite build, and deploys to GitHub Pages.
+5. Every push to `main` automatically runs typecheck, tests, Vite build, and deploys `./dist` to GitHub Pages.
 
 ---
 
