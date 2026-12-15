@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AB GLOBAL | Redirecting...</title>
+    <script>
+      (function () {
+        var pathSegments = window.location.pathname.split('/').filter(Boolean);
+        var isGithubProjectUrl =
+          window.location.hostname.endsWith('.github.io') && pathSegments.length > 0;
+        var baseTarget = isGithubProjectUrl ? '/' + pathSegments[0] + '/' : '/';
+        window.location.replace(baseTarget + window.location.search + window.location.hash);
+      })();
+    </script>
+    <meta http-equiv="refresh" content="0; url=./" />
+  </head>
+  <body>
+    <p>Redirecting to <a href="./">AB GLOBAL Home</a>...</p>
+  </body>
+</html>

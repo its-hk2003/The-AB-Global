@@ -1,0 +1,8 @@
+# Replace the domain below with your purchased domain (one line, no https://)
+# and rename this file from `public/CNAME.example` to `public/CNAME` before pushing,
+# OR set the CUSTOM_DOMAIN variable in GitHub Actions -> Variables.
+#
+# Examples:
+# abglobal.in
+# www.abglobal.in
+yourdomain.com
