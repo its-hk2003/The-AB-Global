@@ -3,7 +3,9 @@ import { useEffect, useRef, useState } from 'react';
 import {
   FAQ_ITEMS,
   IMAGES,
+  INDUSTRIES_SERVED,
   PROCESS_STEPS,
+  SERVICE_LOCATIONS,
   TEAM_ROLES,
   TESTIMONIAL_SLOTS,
   WHY_CHOOSE_ITEMS,
@@ -327,6 +329,47 @@ export function ProcessWhyTeamFaq() {
                 }
               />
             ))}
+          </div>
+
+          {/* Industries & Regions Served (Semantic SEO Footprint) */}
+          <div className="mt-gutter-xl pt-gutter-xl border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-lg">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-md">
+              <div className="flex flex-col gap-gutter-xs max-w-2xl">
+                <span className="font-mono text-mono-sm text-brand-orange dark:text-brand-gold uppercase">
+                  Industries &amp; Reach
+                </span>
+                <h3 className="font-headline text-headline-md text-brand-navy dark:text-dark-on-surface">
+                  Domain Expertise Built for Competitive Markets.
+                </h3>
+              </div>
+              <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-md">
+                Serving {SERVICE_LOCATIONS.join(' · ')}.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
+              {INDUSTRIES_SERVED.map((sector) => (
+                <div
+                  key={sector.name}
+                  className="p-gutter-md rounded-xl bg-light-background dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex items-start gap-gutter-sm"
+                >
+                  <span
+                    className="material-symbols-outlined text-title-lg text-brand-orange dark:text-brand-gold shrink-0 mt-0.5"
+                    aria-hidden="true"
+                  >
+                    {sector.icon}
+                  </span>
+                  <div className="flex flex-col gap-1">
+                    <h4 className="font-headline text-title-md text-brand-navy dark:text-dark-on-surface">
+                      {sector.name}
+                    </h4>
+                    <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                      {sector.focus}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>

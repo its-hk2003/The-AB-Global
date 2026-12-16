@@ -169,7 +169,7 @@ export function Footer({ onOpenServiceModal, onOpenLegalModal }: FooterProps) {
 
         <div className="pt-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
           <p className="font-body text-body-sm text-dark-on-surface-variant">
-            © 2026 AB GLOBAL. All Rights Reserved.
+            © 2026 AB GLOBAL (theabglobal.in) · Malviya Nagar, Jaipur. All Rights Reserved.
           </p>
           <div className="flex items-center gap-gutter-lg">
             <button

@@ -1,8 +1,8 @@
-# AB GLOBAL — Official Website Repository
+# AB GLOBAL — Official Website Repository (`https://theabglobal.in`)
 
-**Technology Meets Creativity.** Digital Marketing, Branding, Paid Media & Web Engineering Agency (Jaipur, India).
+**Technology Meets Creativity.** SEO-Optimized Digital Marketing, Branding, Paid Media & Web Engineering Agency (Malviya Nagar, Jaipur, India).
 
-This repository is structured for **zero-backend static hosting** on **GitHub Pages** (`https://<username>.github.io/<repo>/`) and **Custom Domains** (`https://yourdomain.com`).
+This repository is pre-configured for **GitHub Pages** and the custom domain **`theabglobal.in`** (purchased on **Wix Studio**).
 
 ---
 
@@ -11,26 +11,27 @@ This repository is structured for **zero-backend static hosting** on **GitHub Pa
 ```text
 .
 ├── .github/workflows/
-│   └── deploy.yml              # CI/CD: lint + vitest + build + GitHub Pages deploy
+│   └── deploy.yml              # CI/CD: lint + vitest + build + GitHub Pages deploy (keeps CNAME)
 ├── public/
 │   ├── .nojekyll               # Prevents GitHub Pages Jekyll from skipping static assets
 │   ├── 404.html                # Redirects unknown subpaths cleanly back to the homepage
-│   ├── CNAME.example           # Template: rename to `public/CNAME` for custom domain builds
-│   ├── robots.txt              # Search engine crawler permissions
+│   ├── CNAME                   # Custom domain `theabglobal.in` copied into ./dist/CNAME
+│   ├── robots.txt              # Search engine crawler rules + XML sitemap pointer
+│   ├── sitemap.xml             # Google Search Console XML sitemap for https://theabglobal.in/
 │   └── images/
 │       ├── brand/              # AB GLOBAL official logo
 │       └── clients/            # Partner & verified Google review client logos
 ├── src/
-│   ├── __tests__/              # Automated Vitest validation & UI tests
+│   ├── __tests__/              # Automated Vitest validation, SEO & UI tests
 │   ├── assets/images/          # Bundled studio & service showcase photography
 │   ├── components/             # Modular React UI sections & interactive modals
-│   ├── data/agencyData.ts      # Services, clients, Google reviews, blogs, social & contact data
+│   ├── data/agencyData.ts      # Services, portfolio, industries, FAQs, Google reviews & blog SEO articles
 │   ├── utils/                  # Procedural canvas displacement helpers
 │   ├── App.tsx
 │   ├── index.css               # Tailwind CSS v4 theme tokens & utilities
 │   └── main.tsx
 ├── .env.example                # Optional build-time variables (Web3Forms / hCaptcha)
-├── index.html
+├── index.html                  # SEO meta tags, OpenGraph/Twitter cards, Geo tags & JSON-LD Schema
 ├── package.json
 ├── tsconfig.json
 ├── vite.config.ts              # Configured with `base: './'` and chunk splitting
@@ -44,7 +45,7 @@ This repository is structured for **zero-backend static hosting** on **GitHub Pa
 ```bash
 npm install
 npm run dev      # Start local dev server (http://localhost:3000)
-npm test         # Run automated form, security, and UI test suite
+npm test         # Run automated form, security, SEO, and UI test suite
 npm run lint     # Run TypeScript check
 npm run build    # Build production static bundle into ./dist
 ```
@@ -53,42 +54,38 @@ npm run build    # Build production static bundle into ./dist
 
 ## Live Deployment via GitHub Pages
 
-1. Create a new repository on GitHub (for example `ab-global-website`).
-2. Push this repository to `main`:
-
-```bash
-git remote add origin https://github.com/<your-username>/<your-repo>.git
-git branch -M main
-git push -u origin main
-```
-
-3. Keep the repository **Public** *(GitHub Free accounts automatically turn off GitHub Pages if a repository is made Private)*, then open **Settings → Pages → Build and deployment → Source** and set it to **GitHub Actions** (never **Deploy from a branch** → `main`).
-   > **Important:** Whenever a repository is toggled Private → Public, GitHub resets Pages settings. If you pick **Deploy from a branch** (`main`), Actions runs `pages build and deployment` and serves raw unbuilt source code (white page). Always choose **Source: GitHub Actions**, then run **`Deploy AB GLOBAL to GitHub Pages`** from the **Actions** tab.
-4. *(Optional — Override Web3Forms Email Key)*: The agency's Web3Forms public access key is configured by default. If you ever rotate it, add `VITE_WEB3FORMS_ACCESS_KEY` under **Settings → Secrets and variables → Actions → Secrets**.
-5. Every push to `main` (or manual run via **Actions → Deploy AB GLOBAL to GitHub Pages → Run workflow**) automatically runs typecheck, tests, Vite build, and deploys `./dist` to GitHub Pages.
+1. Push the latest changes from AI Studio to the **`main`** branch of `its-hk2003/The-AB-Global`.
+2. Keep the repository **Public** *(GitHub Free accounts turn off GitHub Pages if toggled Private)*, then open **Settings → Pages → Build and deployment → Source** and ensure it is set to **GitHub Actions** *(never **Deploy from a branch** → `main`)*.
+3. Every push to `main` (or manual run via **Actions → Deploy AB GLOBAL to GitHub Pages → Run workflow**) builds `./dist` (including `CNAME`, `sitemap.xml`, and `robots.txt`) and publishes to **`https://theabglobal.in/`**.
 
 ---
 
-## Connecting Your Purchased Custom Domain
+## Connecting `theabglobal.in` Bought on Wix Studio
 
-Once GitHub Pages is active, connect the domain you purchased in **two steps**:
+### Step 1: Update DNS Records inside Wix Studio
 
-### Step 1: Add DNS Records at Your Domain Registrar (GoDaddy, Namecheap, Hostinger, Cloudflare, etc.)
+1. Sign in to **Wix Studio / Wix Dashboard** and click your profile → **Domains**.
+2. Click **`...` (More Actions)** next to **`theabglobal.in`** → **Manage DNS Records**.
+3. Under **A (Host)** records for **`@`** (or blank host pointing to `theabglobal.in`):
+   - Remove any default Wix parking IP, and add **all 4 GitHub Pages IPv4 `A` records**:
+     - `185.199.108.153`
+     - `185.199.109.153`
+     - `185.199.110.153`
+     - `185.199.111.153`
+4. Under **CNAME (Aliases)** records:
+   - Edit or create **`www`** (`www.theabglobal.in`) and point it to:
+     - `its-hk2003.github.io` *(do NOT add `/The-AB-Global` or `https://`)*.
+5. Save DNS changes *(DNS propagation takes ~15–60 minutes, up to 24 hours globally)*.
 
-- **If using your root domain (`yourdomain.com`):**
-  Create **4 `A` records** for `@` (root) pointing to GitHub Pages IPs:
-  - `185.199.108.153`
-  - `185.199.109.153`
-  - `185.199.110.153`
-  - `185.199.111.153`
-  *(Optional IPv6 `AAAA` records: `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153`)*
+### Step 2: Bind `theabglobal.in` & Enable HTTPS on GitHub
 
-- **And for `www` (`www.yourdomain.com`):**
-  Create a `CNAME` record for `www` pointing to:
-  `<your-github-username>.github.io` *(do NOT add your repo name here)*.
+1. Open GitHub → `its-hk2003/The-AB-Global` → **Settings → Pages**.
+2. Confirm **Source** is **GitHub Actions**.
+3. Under **Custom domain**, enter **`theabglobal.in`** and click **Save**.
+4. Wait until **DNS check successful** turns green, then check **Enforce HTTPS** so **`https://theabglobal.in`** and **`https://www.theabglobal.in`** load securely with a free SSL certificate.
 
-### Step 2: Bind the Domain in GitHub Pages
+### Step 3: Submit Sitemap to Google Search Console (Fastest Ranking)
 
-1. On GitHub, go to **Settings → Pages → Custom domain**, enter `yourdomain.com` (or `www.yourdomain.com`), and click **Save**.
-2. Wait for the DNS check to turn green (usually 5–30 minutes), then check **Enforce HTTPS** for a free SSL certificate.
-3. *(Optional in CI/CD)*: Add a repository variable `CUSTOM_DOMAIN` (Settings → Secrets and variables → Actions → Variables) with `yourdomain.com`, or rename `public/CNAME.example` to `public/CNAME` containing only `yourdomain.com` so deployments preserve your domain file automatically.
+1. Open [Google Search Console](https://search.google.com/search-console) and add property **`https://theabglobal.in`**.
+2. Verify ownership via DNS TXT record in Wix Studio (or HTML verification).
+3. Under **Sitemaps**, submit **`https://theabglobal.in/sitemap.xml`** and request indexing for `https://theabglobal.in/`.

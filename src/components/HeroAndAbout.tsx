@@ -217,10 +217,10 @@ export function HeroAndAbout() {
 
                 <div className="flex flex-col gap-gutter-sm">
                   <p className="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
-                    AB GLOBAL is a digital marketing and creative agency helping businesses build powerful brands, connect with their target audience, and grow in the digital world.
+                    AB GLOBAL is a full-service digital marketing, SEO, branding, and web development agency in Malviya Nagar, Jaipur helping businesses build authoritative brands and capture high-intent leads.
                   </p>
                   <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
-                    From strategic marketing and creative content to website development and influencer collaborations, we bring everything together under one roof.
+                    From Search Engine Optimization, Meta &amp; Google Ads, and Instagram Reels production to responsive websites, mobile apps, influencer campaigns, and e-commerce management, we unite strategy and execution under one roof.
                   </p>
                 </div>
               </motion.div>
@@ -440,13 +440,13 @@ export function HeroAndAbout() {
 
               <div className="flex flex-col gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
                 <p className="font-body text-body-md text-pretty">
-                  At AB GLOBAL, we believe that successful marketing is more than just posting content or running advertisements. It&apos;s about understanding your business, connecting with the right audience, and building a strategy that creates long-term value.
+                  At AB GLOBAL, we believe that successful marketing is more than posting content or boosting ads. It&apos;s about understanding your unit economics, dominating Google search and social discovery, and building conversion systems that create long-term brand equity.
                 </p>
                 <p className="font-body text-body-md text-pretty">
-                  We combine creativity, technology, and marketing expertise to help businesses establish a strong online presence.
+                  Headquartered in Malviya Nagar, Jaipur, our team combines technical SEO, performance advertising (Meta &amp; Google Ads), commercial video production, graphic design, and full-stack web engineering for startups and market leaders across India.
                 </p>
                 <p className="font-body text-body-md text-pretty">
-                  Our approach focuses on understanding your goals, creating impactful strategies, and delivering solutions that support your business growth.
+                  Whether launching a luxury jewellery house, scaling a healthcare clinic, promoting an automotive dealership, or growing an online storefront, we deliver transparent reporting and measurable ROI.
                 </p>
               </div>
 

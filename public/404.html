@@ -3,19 +3,30 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AB GLOBAL | Redirecting...</title>
+    <title>Redirecting — AB GLOBAL</title>
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content="0; url=/" />
     <script>
       (function () {
-        var pathSegments = window.location.pathname.split('/').filter(Boolean);
-        var isGithubProjectUrl =
-          window.location.hostname.endsWith('.github.io') && pathSegments.length > 0;
-        var baseTarget = isGithubProjectUrl ? '/' + pathSegments[0] + '/' : '/';
-        window.location.replace(baseTarget + window.location.search + window.location.hash);
+        var path = window.location.pathname.replace(/^\/+|\/+$/g, '');
+        var hashMap = {
+          about: '#about',
+          services: '#services',
+          portfolio: '#portfolio',
+          work: '#portfolio',
+          process: '#process',
+          team: '#team',
+          faq: '#faq',
+          blog: '#blog',
+          insights: '#blog',
+          contact: '#contact',
+        };
+        var targetHash = hashMap[path.toLowerCase()] || '';
+        window.location.replace('/' + targetHash);
       })();
     </script>
-    <meta http-equiv="refresh" content="0; url=./" />
   </head>
   <body>
-    <p>Redirecting to <a href="./">AB GLOBAL Home</a>...</p>
+    <p>Redirecting to <a href="/">AB GLOBAL</a>...</p>
   </body>
 </html>

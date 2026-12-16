@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import React from 'react';
 import {
   act,
@@ -603,5 +605,59 @@ describe('AB GLOBAL Website — Diagnostics, Security, Responsiveness & Validati
 
     fireEvent.click(screen.getByRole('button', { name: /Dismiss enquiry status/i }));
     expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('includes complete SEO meta tags, Schema.org JSON-LD, full 6-category coverage, and theabglobal.in CNAME/sitemap setup', () => {
+    const rootDir = path.resolve(__dirname, '../..');
+    const indexHtml = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf-8');
+    const cname = fs.readFileSync(path.join(rootDir, 'public/CNAME'), 'utf-8').trim();
+    const robots = fs.readFileSync(path.join(rootDir, 'public/robots.txt'), 'utf-8');
+    const sitemap = fs.readFileSync(path.join(rootDir, 'public/sitemap.xml'), 'utf-8');
+
+    expect(cname).toBe('theabglobal.in');
+    expect(robots).toContain('Sitemap: https://theabglobal.in/sitemap.xml');
+    expect(sitemap).toContain('<loc>https://theabglobal.in/</loc>');
+
+    expect(indexHtml).toContain('<link rel="canonical" href="https://theabglobal.in/" />');
+    expect(indexHtml).toContain('property="og:url" content="https://theabglobal.in/"');
+    expect(indexHtml).toContain('name="twitter:card" content="summary_large_image"');
+    expect(indexHtml).toContain('type="application/ld+json"');
+    expect(indexHtml).toContain('"ProfessionalService"');
+    expect(indexHtml).toContain('"FAQPage"');
+
+    const { container } = render(<App />);
+
+    // Verify all 6 blog categories render published articles cleanly
+    const blogSection = container.querySelector('section#blog') as HTMLElement;
+    for (const category of [
+      'Digital Marketing',
+      'Social Media',
+      'Business Growth',
+      'Branding & Design',
+      'Advertising',
+      'Technology',
+    ]) {
+      fireEvent.click(within(blogSection).getByRole('tab', { name: category }));
+      expect(blogSection.querySelectorAll('article').length).toBeGreaterThanOrEqual(1);
+    }
+
+    // Verify all 6 portfolio categories display real showcase items cleanly
+    const portfolioSection = container.querySelector('section#portfolio') as HTMLElement;
+    for (const category of [
+      'Social Media Marketing',
+      'Graphic Design',
+      'Video Production',
+      'Website Development',
+      'Meta & Google Ads',
+      'Influencer Campaigns',
+    ]) {
+      fireEvent.click(within(portfolioSection).getByRole('tab', { name: category }));
+      expect(portfolioSection.querySelectorAll('.sot-project-card').length).toBeGreaterThanOrEqual(1);
+    }
+
+    // Verify Industries & Reach SEO section renders
+    expect(
+      screen.getByRole('heading', { name: 'Domain Expertise Built for Competitive Markets.' })
+    ).toBeTruthy();
   });
 });

@@ -81,6 +81,12 @@ export function buildWhatsAppUrl(
   return `https://wa.me/${CONTACT_INFO.whatsappDigits}?text=${encodeURIComponent(message)}`;
 }
 
+export interface IndustrySector {
+  name: string;
+  focus: string;
+  icon: string;
+}
+
 export interface ClientBrand {
   name: string;
   logo: string;
@@ -150,14 +156,15 @@ export const SERVICES: ServiceItem[] = [
     category: 'marketing',
     megaGroup: 'growth',
     description:
-      'We develop digital marketing strategies that help businesses increase visibility, attract potential customers, and strengthen their online presence.',
+      'We build search-optimized digital marketing, SEO, and social media strategies that increase organic visibility, attract qualified leads, and strengthen your brand authority across Jaipur and India.',
     image: IMAGES.digitalMarketing,
-    imageAlt: 'Digital Marketing strategy and social media management',
+    imageAlt: 'Digital Marketing strategy, SEO, and social media management in Jaipur',
     fallbackIcon: 'campaign',
     items: [
-      'Social Media Marketing',
-      'Social Media Management',
-      'Digital Marketing Strategy',
+      'Search Engine Optimization (SEO & Local SEO)',
+      'Social Media Marketing & Management',
+      'Google Business Profile Optimization',
+      'Digital Marketing Strategy & Funnels',
       'Brand Awareness Campaigns',
       'Online Reputation Management',
     ],
@@ -171,17 +178,17 @@ export const SERVICES: ServiceItem[] = [
     category: 'marketing',
     megaGroup: 'growth',
     description:
-      'Reach your ideal audience through targeted Facebook and Instagram advertising campaigns.',
+      'Reach high-intent local and national customers through ROI-focused Facebook and Instagram advertising campaigns built with scroll-stopping creatives and conversion tracking.',
     image: IMAGES.paidAds,
     imageAlt: 'Meta Ads Facebook and Instagram campaign optimization',
     fallbackIcon: 'ads_click',
     items: [
       'Facebook & Instagram Ads',
       'Lead Generation Campaigns',
-      'Brand Awareness Ads',
+      'WhatsApp & Instant Form Funnels',
       'Retargeting Campaigns',
-      'Campaign Optimization',
-      'Performance Reporting',
+      'Creative A/B Testing & Optimization',
+      'Transparent ROAS & CPL Reporting',
     ],
   },
   {
@@ -193,16 +200,17 @@ export const SERVICES: ServiceItem[] = [
     category: 'marketing',
     megaGroup: 'growth',
     description:
-      'Connect with customers actively searching for your products and services through strategic Google advertising.',
+      'Capture buyers actively searching for your products and services on Google Search, Maps, Display, Shopping, and YouTube with tightly structured keyword and bidding strategies.',
     image: IMAGES.paidAds,
     imageAlt: 'Google Search, Display, and YouTube Advertising',
     fallbackIcon: 'search',
     items: [
-      'Google Search Ads',
-      'Display Advertising',
-      'YouTube Advertising',
-      'Lead Generation Campaigns',
-      'Campaign Management',
+      'Google Search & Call Ads',
+      'Performance Max & Shopping Ads',
+      'Display & Remarketing Ads',
+      'YouTube Video Advertising',
+      'Keyword Research & Negative Filtering',
+      'Conversion Tracking & Campaign Management',
     ],
   },
   {
@@ -214,17 +222,17 @@ export const SERVICES: ServiceItem[] = [
     category: 'creative',
     megaGroup: 'creative',
     description:
-      'Create a unique and memorable visual identity that makes your brand stand out.',
+      'Craft an unmistakable, premium visual identity—from memorable logos and brand guidelines to retail packaging and high-converting social media creatives.',
     image: IMAGES.designBranding,
     imageAlt: 'Graphic Design, Brand Identity, and Packaging',
     fallbackIcon: 'palette',
     items: [
-      'Logo Design',
-      'Social Media Creatives',
-      'Brand Identity Design',
-      'Marketing Materials',
-      'Promotional Designs',
-      'Packaging Design',
+      'Logo Design & Brand Guidelines',
+      'Social Media Carousel & Ad Creatives',
+      'Brand Identity Systems',
+      'Brochures, Pitch Decks & Marketing Materials',
+      'Festival & Promotional Campaigns',
+      'Retail & Luxury Packaging Design',
     ],
   },
   {
@@ -236,17 +244,17 @@ export const SERVICES: ServiceItem[] = [
     category: 'creative',
     megaGroup: 'creative',
     description:
-      'Turn your ideas into engaging visual content that communicates your brand message.',
+      'Turn brand stories into high-retention Instagram Reels, commercial product films, corporate shoots, and motion-edited video ads engineered to drive engagement and leads.',
     image: IMAGES.videoProduction,
     imageAlt: 'Video Production, Reels, and Commercial Editing',
     fallbackIcon: 'videocam',
     items: [
-      'Promotional Videos',
-      'Instagram Reels',
-      'Product Videos',
-      'Corporate Videos',
-      'Video Editing',
-      'Advertisement Creatives',
+      'Commercial & Promotional Videos',
+      'High-Retention Instagram Reels & Shorts',
+      'Jewellery, Fashion & Product Shoots',
+      'Corporate & Brand Story Films',
+      'Motion Graphics & Color Grading',
+      'Direct-Response Video Ad Creatives',
     ],
   },
   {
@@ -254,20 +262,21 @@ export const SERVICES: ServiceItem[] = [
     code: '06 · WEB ENGINEERING',
     tag: '06 · WEBSITE DEVELOPMENT',
     title: 'Website Development',
-    dropdownSubtitle: 'Business, e-commerce & landing pages',
+    dropdownSubtitle: 'SEO-ready business & e-commerce sites',
     category: 'tech',
     megaGroup: 'tech',
     description:
-      'Build a professional digital presence with modern, responsive, and user-friendly websites.',
+      'Build a fast, mobile-first, SEO-structured digital presence—from corporate business websites and high-converting landing pages to scalable e-commerce storefronts.',
     image: IMAGES.webAppDev,
-    imageAlt: 'Modern Responsive Website Development',
+    imageAlt: 'Modern Responsive SEO Website Development',
     fallbackIcon: 'language',
     items: [
-      'Business Websites',
-      'E-commerce Websites',
-      'Landing Pages',
-      'Website Redesign',
-      'Website Maintenance',
+      'SEO-Ready Business Websites',
+      'Shopify & Custom E-commerce Storefronts',
+      'Conversion-Focused Landing Pages',
+      'Technical SEO & Core Web Vitals Speed',
+      'Website Redesign & Schema Markup',
+      'Ongoing Security & Maintenance',
     ],
   },
   {
@@ -279,16 +288,16 @@ export const SERVICES: ServiceItem[] = [
     category: 'creative',
     megaGroup: 'creative',
     description:
-      'Connect your brand with relevant creators and influencers to build awareness and reach new audiences.',
+      'Connect your brand with vetted regional and national creators across Instagram and YouTube to amplify authentic word-of-mouth trust and reach targeted buyers.',
     image: IMAGES.videoProduction,
     imageAlt: 'Influencer Marketing and Creator Collaborations',
     fallbackIcon: 'groups',
     items: [
-      'Influencer Research',
-      'Creator Collaboration',
-      'Influencer Campaign Planning',
-      'Brand Promotions',
-      'Campaign Coordination',
+      'Creator Discovery & Audience Vetting',
+      'Regional & PAN-India Collaborations',
+      'Campaign Scripting & Creative Briefs',
+      'Product Launches & Store Openings',
+      'End-to-End Coordination & Tracking',
     ],
   },
   {
@@ -299,14 +308,16 @@ export const SERVICES: ServiceItem[] = [
     dropdownSubtitle: 'Android, iOS & custom apps',
     category: 'tech',
     megaGroup: 'tech',
-    description: 'Transform your business ideas into functional digital applications.',
+    description:
+      'Transform operational workflows and customer experiences into reliable Android, iOS, and custom web applications designed for usability, speed, and long-term scale.',
     image: IMAGES.webAppDev,
     imageAlt: 'Android, iOS, and Custom Application Development',
     fallbackIcon: 'smartphone',
     items: [
       'Android App Development',
       'iOS App Development',
-      'Custom Application Solutions',
+      'Customer Portals & Booking Apps',
+      'Custom Business Workflow Solutions',
     ],
   },
   {
@@ -318,16 +329,16 @@ export const SERVICES: ServiceItem[] = [
     category: 'tech',
     megaGroup: 'tech',
     description:
-      'Help your online store operate efficiently and build a stronger digital presence.',
+      'Scale online store revenue through marketplace SEO, optimized product catalogues, conversion-ready listings, and seamless marketplace operations across India.',
     image: IMAGES.influencerEcom,
     imageAlt: 'E-commerce Account and Marketplace Management',
     fallbackIcon: 'storefront',
     items: [
-      'E-commerce Account Management',
-      'Product Listing Management',
-      'Catalogue Management',
-      'Marketplace Operations',
-      'Store Optimization',
+      'Amazon, Flipkart & Shopify Operations',
+      'SEO-Optimized Product Listings & A+ Content',
+      'Catalogue & Inventory Management',
+      'Marketplace Advertising & Promotions',
+      'Storefront Conversion Optimization',
     ],
   },
 ];
@@ -366,28 +377,28 @@ export interface PortfolioItem {
 
 export const PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
+    id: 'social-growth-campaigns',
+    category: 'Social Media Marketing',
+    tag: 'SOCIAL MEDIA & SEO',
+    title: 'Full-Funnel Social Growth & Brand Authority',
+    description:
+      'Consistent Instagram, LinkedIn, and Google Business Profile growth engines built for healthcare, jewellery, and enterprise brands.',
+    image: IMAGES.digitalMarketing,
+    imageAlt: 'Social media marketing strategy and analytics dashboard',
+    fallbackIcon: 'campaign',
+    serviceKey: 'digital-marketing',
+  },
+  {
     id: 'brand-identity',
     category: 'Graphic Design',
     tag: 'GRAPHIC DESIGN',
     title: 'Brand Identity & Packaging Showcase',
     description:
-      'Case study slot ready for approved project visuals and deliverables.',
+      'Bespoke logos, luxury jewellery packaging, social creative systems, and visual identity guidelines crafted for high recall.',
     image: IMAGES.designBranding,
     imageAlt: 'Brand identity and packaging showcase',
     fallbackIcon: 'palette',
     serviceKey: 'graphic-design',
-  },
-  {
-    id: 'responsive-web',
-    category: 'Website Development',
-    tag: 'WEBSITE DEVELOPMENT',
-    title: 'Responsive Web & E-Commerce Builds',
-    description:
-      'Case study slot ready for live website screenshots and architecture overview.',
-    image: IMAGES.webAppDev,
-    imageAlt: 'Responsive business website showcase',
-    fallbackIcon: 'language',
-    serviceKey: 'website-development',
   },
   {
     id: 'brand-films',
@@ -395,13 +406,91 @@ export const PORTFOLIO_ITEMS: PortfolioItem[] = [
     tag: 'VIDEO PRODUCTION',
     title: 'Brand Films & Instagram Reels',
     description:
-      'Video gallery slot ready for approved commercial reels and product shoots.',
+      'Scroll-stopping commercial reels, studio product shoots, and crisp video edits engineered for organic reach and paid ad conversion.',
     image: IMAGES.videoProduction,
     imageAlt: 'Video production and reels showcase',
     fallbackIcon: 'videocam',
     serviceKey: 'video-production',
   },
+  {
+    id: 'responsive-web',
+    category: 'Website Development',
+    tag: 'WEBSITE DEVELOPMENT',
+    title: 'Responsive Web & E-Commerce Builds',
+    description:
+      'SEO-architected corporate websites, lightning-fast landing pages, and e-commerce storefronts engineered for Core Web Vitals.',
+    image: IMAGES.webAppDev,
+    imageAlt: 'Responsive business website showcase',
+    fallbackIcon: 'language',
+    serviceKey: 'website-development',
+  },
+  {
+    id: 'performance-ads-roas',
+    category: 'Meta & Google Ads',
+    tag: 'META & GOOGLE ADS',
+    title: 'High-Intent Lead Generation & Search Campaigns',
+    description:
+      'Data-backed Meta Lead Ads, Google Search campaigns, and WhatsApp conversion funnels built to lower cost per lead and scale ROI.',
+    image: IMAGES.paidAds,
+    imageAlt: 'Meta Ads and Google Ads lead generation campaign results',
+    fallbackIcon: 'ads_click',
+    serviceKey: 'meta-ads',
+  },
+  {
+    id: 'creator-collaborations',
+    category: 'Influencer Campaigns',
+    tag: 'INFLUENCER CAMPAIGNS',
+    title: 'Creator Outreach & Regional Brand Collaborations',
+    description:
+      'Curated Instagram and YouTube influencer partnerships connecting jewellery, lifestyle, and D2C brands with trusted local voices.',
+    image: IMAGES.heroAgency,
+    imageAlt: 'Influencer marketing collaboration campaign showcase',
+    fallbackIcon: 'groups',
+    serviceKey: 'influencer-marketing',
+  },
 ];
+
+export const INDUSTRIES_SERVED: IndustrySector[] = [
+  {
+    name: 'Fine Jewellery & Luxury',
+    focus: 'High-trust brand storytelling, product films, and high-net-worth lead generation.',
+    icon: 'diamond',
+  },
+  {
+    name: 'Healthcare & Aesthetics',
+    focus: 'Local SEO, Google Business growth, and patient consultation funnels.',
+    icon: 'medical_services',
+  },
+  {
+    name: 'Real Estate & Enterprise',
+    focus: 'Qualified buyer Meta & Google Search campaigns and corporate digital presence.',
+    icon: 'apartment',
+  },
+  {
+    name: 'Automotive & EV Brands',
+    focus: 'Launch visibility, test-drive lead campaigns, and regional creator outreach.',
+    icon: 'directions_car',
+  },
+  {
+    name: 'Finance, Advisory & Authors',
+    focus: 'Authority content, LinkedIn positioning, and high-intent search acquisition.',
+    icon: 'account_balance',
+  },
+  {
+    name: 'D2C & E-Commerce Retail',
+    focus: 'Shopify & marketplace scaling, catalogue SEO, and full-funnel ROAS optimization.',
+    icon: 'storefront',
+  },
+];
+
+export const SERVICE_LOCATIONS = [
+  'Malviya Nagar & Jaipur',
+  'Rajasthan (Udaipur, Jodhpur, Kota)',
+  'Delhi NCR & Gurgaon',
+  'Mumbai, Pune & Bengaluru',
+  'PAN-India D2C Brands',
+  'International Remote Clients',
+] as const;
 
 export const MARQUEE_ROW_ONE = [
   'DIGITAL MARKETING',
@@ -599,36 +688,44 @@ export const TEAM_ROLES = [
 export const FAQ_ITEMS = [
   {
     q: 'Q1. What services does AB GLOBAL provide?',
-    a: 'AB GLOBAL offers digital marketing, social media management, Meta Ads, Google Ads, graphic design, video production, website development, application development, influencer marketing, and e-commerce management.',
+    a: 'AB GLOBAL offers digital marketing, SEO and local search optimization, social media management, Meta Ads, Google Ads, graphic design and branding, video production and Reels editing, website development, application development, influencer marketing, and e-commerce management.',
     defaultOpen: true,
   },
   {
     q: 'Q2. Do you work with startups and small businesses?',
-    a: 'Yes. We work with businesses at different stages, from new startups to established brands.',
+    a: 'Yes. We partner with emerging startups, local Jaipur enterprises, and established national brands across jewellery, healthcare clinics, real estate, automotive, finance, publishing, and e-commerce.',
   },
   {
     q: 'Q3. Can I choose individual services or a complete package?',
-    a: 'Yes. You can choose individual services or combine multiple services according to your business requirements.',
+    a: 'Yes. You can choose a single focused service (such as Meta Ads, SEO, or Website Development) or combine multiple capabilities into a customized monthly retainer or complete digital growth package.',
   },
   {
     q: 'Q4. Do you provide social media account management?',
-    a: 'Yes. We provide social media strategy, content planning, creative development, posting, and account management according to the selected package.',
+    a: 'Yes. We handle end-to-end social media strategy, monthly content calendars, reel scripts, creative graphic design, copywriting, scheduling, and community management across Instagram, Facebook, LinkedIn, and YouTube.',
   },
   {
     q: 'Q5. Do you manage paid advertising campaigns?',
-    a: 'Yes. We manage Meta and Google advertising campaigns, including planning, targeting, optimization, and performance reporting.',
+    a: 'Yes. We plan, launch, and optimize Meta (Facebook & Instagram) and Google Ads (Search, Display, Shopping, YouTube) with audience segmentation, conversion tracking, retargeting, and transparent ROI reporting.',
   },
   {
-    q: 'Q6. Do you provide website development?',
-    a: 'Yes. We develop business websites, e-commerce websites, and customized digital solutions.',
+    q: 'Q6. Do you provide SEO-ready website development?',
+    a: 'Yes. We build fast, mobile-responsive business websites, conversion-focused landing pages, and e-commerce stores engineered with clean semantic HTML, Schema.org structured data, and Core Web Vitals optimization.',
   },
   {
-    q: 'Q7. How much do your services cost?',
-    a: 'Our pricing depends on the selected services, project requirements, and scope of work. Contact us for a customized quotation.',
+    q: 'Q7. Does AB GLOBAL help businesses rank higher on Google and Maps?',
+    a: 'Yes. We implement technical on-page SEO, local keyword strategies, Google Business Profile optimization, search-friendly blog content, and structured schema markup to increase organic rankings and qualified inbound inquiries.',
   },
   {
-    q: 'Q8. How can I get started?',
-    a: 'Simply contact our team through the website, WhatsApp, or email. We will understand your requirements and suggest a suitable solution.',
+    q: 'Q8. How much do your services cost?',
+    a: 'Pricing depends on your selected services, campaign goals, and scope of work. Contact us via our enquiry form, WhatsApp (+91 87647 13393), or email for a tailored quotation.',
+  },
+  {
+    q: 'Q9. Where is AB GLOBAL located and do you serve clients outside Jaipur?',
+    a: 'Our office is located at 3rd Floor, D-16, Mahalaxmi Nagar, Behind WTP Mall, Malviya Nagar, Jaipur - 302015, Rajasthan, India. Alongside serving Jaipur businesses in person, we work seamlessly with brands across Rajasthan, Delhi NCR, Mumbai, India, and worldwide.',
+  },
+  {
+    q: 'Q10. How can I get started with AB GLOBAL?',
+    a: 'Simply submit the consultation form on this page, message us on WhatsApp, or email abglobal0303@gmail.com. Our strategy team will review your goals and propose a clear growth roadmap.',
   },
 ];
 
@@ -657,45 +754,96 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     id: 'cohesive-digital-strategy',
     category: 'Digital Marketing',
     tag: 'DIGITAL MARKETING',
-    title: 'Building a Cohesive Digital Strategy for Growing Brands',
+    title: 'Building a Cohesive Digital Strategy for Growing Brands in Jaipur & Beyond',
     excerpt:
-      'How aligning organic content, paid ads, and conversion-focused landing pages builds sustainable momentum.',
+      'How aligning SEO, organic social media, paid ads, and conversion-focused landing pages builds sustainable inbound momentum.',
     readTime: '4 min read',
     relatedService: 'Digital Marketing',
     body: [
-      'Sustainable digital growth rarely comes from isolated campaigns. When social media storytelling, search intent capture, and landing page conversion work from the same strategic blueprint, every rupee invested compounds across channels.',
-      'Start by mapping the customer journey from initial discovery to final inquiry. Organic reels and carousel posts build familiarity and trust, while Meta and Google Ads capture high-intent prospects ready to act.',
-      'At AB GLOBAL, our strategy phase connects brand positioning, content calendars, paid acquisition funnels, and performance tracking into a single weekly feedback loop.',
+      'Sustainable digital growth rarely comes from isolated campaigns. When search engine optimization (SEO), social media storytelling, high-intent search ads, and conversion-focused landing pages operate from a unified blueprint, every rupee invested compounds across channels.',
+      'Start by mapping the full buyer journey from initial discovery to final inquiry. High-retention Instagram Reels and educational carousels build brand recall and trust, while Google Search, Local SEO, and Meta Retargeting capture prospects right when they are ready to contact or purchase.',
+      'For regional leaders in Jaipur as well as national D2C brands, pairing verified Google customer reviews with consistent service pages lifts both organic search visibility and inquiry conversion rates.',
+      'At AB GLOBAL, our strategy phase connects brand positioning, monthly content calendars, paid acquisition funnels, and analytics reporting into one disciplined weekly optimization loop.',
+    ],
+  },
+  {
+    id: 'instagram-reels-social-media-growth',
+    category: 'Social Media',
+    tag: 'SOCIAL MEDIA',
+    title: 'How High-Retention Instagram Reels & Creator Collabs Drive Real Business Leads',
+    excerpt:
+      'Moving beyond vanity likes: practical video hooks, storytelling frameworks, and creator partnerships that turn viewers into inquiries.',
+    readTime: '4 min read',
+    relatedService: 'Video Production & Editing',
+    body: [
+      'Short-form video dominates organic discovery on Instagram and YouTube Shorts, yet views alone do not pay the bills. The highest-performing business Reels open with a sharp three-second visual hook centered on a real customer desire or problem.',
+      'Combine product-in-action visuals, clear on-screen captions, and authentic voiceovers—especially in categories like fine jewellery, clinics, real estate, and retail—so viewers immediately understand your craft and credibility.',
+      'Pairing studio-grade Reels with vetted regional influencers multiplies trust quickly. When credible creators showcase your showroom, clinic, or product in real life, cold audiences convert into WhatsApp and website inquiries at far lower cost.',
+      'Our creative and video production team scripts, shoots, edits, and distributes social video built directly around measurable inquiry outcomes.',
+    ],
+  },
+  {
+    id: 'local-seo-conversion-business-growth',
+    category: 'Business Growth',
+    tag: 'BUSINESS GROWTH',
+    title: 'Local SEO & Verified Reviews: Turning Search Visibility Into Daily Customers',
+    excerpt:
+      'Why structured website data, local Jaipur search signals, and 4-to-5 star customer reviews form the backbone of organic lead flow.',
+    readTime: '5 min read',
+    relatedService: 'Digital Marketing',
+    body: [
+      'Whenever buyers search for a trusted clinic, jewellery house, enterprise partner, or digital agency near them, Google evaluates three pillars: relevance, prominence, and technical website trust.',
+      'Optimizing your Google Business Profile with accurate categories, Malviya Nagar / city location citations, fresh visual updates, and authentic 4-to-5 star client reviews gives search engines strong real-world proof of quality.',
+      'On your website, clear service headings, answered customer FAQs, Schema.org structured data, and one-tap WhatsApp or inquiry forms ensure visitors coming from search turn directly into conversations.',
+      'By aligning organic SEO foundations with responsive customer service, growing businesses build a predictable, compounding pipeline of high-intent inquiries month after month.',
     ],
   },
   {
     id: 'visual-identity-consistency',
     category: 'Branding & Design',
     tag: 'BRANDING & DESIGN',
-    title: 'Why Visual Identity Consistency Matters Across Every Channel',
+    title: 'Why Visual Identity Consistency Matters Across Packaging, Social & Web',
     excerpt:
-      'From packaging and logos to Instagram Reels, unified brand systems build instant recognition.',
+      'From bespoke logos and retail packaging to digital ads, unified brand systems create instant trust and premium recall.',
     readTime: '3 min read',
     relatedService: 'Graphic Design & Branding',
     body: [
-      'Customers encounter your brand across multiple touchpoints—your website, packaging, social feed, and paid advertisements—often within the same afternoon. Visual inconsistency quietly erodes confidence.',
-      'A cohesive visual system defines clear typography rules, colour discipline, imagery tone, and layout structure so your business looks unmistakable whether someone sees a story ad or opens a physical product box.',
-      'Investing in brand guidelines early makes ongoing creative production faster, sharper, and significantly more memorable.',
+      'Customers encounter your brand across multiple touchpoints—your website, packaging, Instagram feed, WhatsApp catalog, and paid advertisements—often within the same afternoon. Visual inconsistency quietly erodes confidence and pricing power.',
+      'A disciplined brand identity system establishes exact typography rules, colour hierarchy, photography direction, and layout structure so your business looks unmistakable everywhere a prospect meets it.',
+      'Whether launching a fine jewellery line, an enterprise real estate project, or an emerging consumer product, cohesive packaging and digital design shorten the trust gap before a sales conversation even begins.',
+      'Investing in complete brand guidelines early also makes ongoing social creatives, ads, and website expansions dramatically faster and sharper.',
+    ],
+  },
+  {
+    id: 'meta-ads-google-ads-roas',
+    category: 'Advertising',
+    tag: 'ADVERTISING',
+    title: 'Meta Ads + Google Search Ads: Full-Funnel Framework for Lower Cost Per Lead',
+    excerpt:
+      'How to structure prospecting creatives, search intent keywords, and retargeting audiences without wasting ad spend.',
+    readTime: '5 min read',
+    relatedService: 'Meta Ads',
+    body: [
+      'Running isolated boosted posts rarely produces consistent lead quality. High-performing paid media pairs demand generation on Meta (Facebook & Instagram) with high-intent demand capture on Google Search.',
+      'In Meta Ads, creative angle diversity is the biggest lever: test testimonial snippets, behind-the-scenes Reels, and clear offer cards while qualifying leads through tailored instant forms or fast landing pages.',
+      'Simultaneously, well-structured Google Search campaigns with tight exact/phrase keywords and disciplined negative keyword lists capture buyers actively searching for your service right now.',
+      'Weekly conversion tracking, WhatsApp follow-up speed, and cost-per-qualified-lead audits keep budgets focused strictly on campaigns generating real revenue.',
     ],
   },
   {
     id: 'website-speed-seo-scale',
     category: 'Technology',
     tag: 'TECHNOLOGY',
-    title: 'Preparing Your Business Website for Speed, SEO & Scale',
+    title: 'Engineering Your Business Website for Google Rankings, Speed & Scale',
     excerpt:
-      'Essential technical foundations for responsive performance, search visibility, and e-commerce readiness.',
+      'Essential technical SEO, Core Web Vitals, mobile UX, and e-commerce architecture foundations that turn traffic into revenue.',
     readTime: '5 min read',
     relatedService: 'Website Development',
     body: [
-      'Your website is the central conversion hub for every marketing campaign. Slow load times, cluttered mobile navigation, or unclear calls to action directly reduce return on ad spend.',
-      'Modern web architecture prioritizes clean semantic markup, fast mobile rendering, structured metadata for search engines, and frictionless inquiry or checkout flows.',
-      'Whether launching a corporate showcase or an e-commerce storefront, building on modular, maintainable foundations ensures your digital presence scales smoothly alongside your business.',
+      'Your website is the central conversion hub for every marketing campaign. Slow load times, weak mobile typography, missing meta structure, or broken navigation directly reduce both Google rankings and return on ad spend.',
+      'Modern web engineering prioritizes clean semantic HTML headings, canonical tags, XML sitemaps, Schema.org JSON-LD rich snippets, compressed responsive images, and sub-second interactive rendering.',
+      'Pair technical SEO excellence with clear trust signals—real client logos, verified testimonials, transparent FAQs, and fast mobile inquiry or e-commerce checkout flows—to maximize conversion rates from both organic and paid traffic.',
+      'Whether launching a high-converting corporate site, custom app, or scalable online storefront, modular foundations ensure your digital presence grows cleanly alongside your brand.',
     ],
   },
 ];

@@ -43,9 +43,8 @@ jobs:
           VITE_WEB3FORMS_ACCESS_KEY: ${{ secrets.VITE_WEB3FORMS_ACCESS_KEY }}
           VITE_HCAPTCHA_SITEKEY: ${{ secrets.VITE_HCAPTCHA_SITEKEY }}
 
-      - name: Configure custom domain CNAME (optional)
-        if: ${{ vars.CUSTOM_DOMAIN != '' }}
-        run: echo "${{ vars.CUSTOM_DOMAIN }}" > ./dist/CNAME
+      - name: Configure custom domain CNAME
+        run: echo "${{ vars.CUSTOM_DOMAIN != '' && vars.CUSTOM_DOMAIN || 'theabglobal.in' }}" > ./dist/CNAME
 
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
