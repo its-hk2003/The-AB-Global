@@ -243,8 +243,10 @@ export function ContactAndBlog({
       return;
     }
 
-    if (!/^\d{10}$/.test(cleanPhoneDigits)) {
-      setFormError('Please enter a valid 10-digit phone number (numeric digits only after +91).');
+    if (!/^[6-9]\d{9}$/.test(cleanPhoneDigits)) {
+      setFormError(
+        'Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9.'
+      );
       return;
     }
 
@@ -719,11 +721,26 @@ export function ContactAndBlog({
                           } else if (digits.length === 11 && digits.startsWith('0')) {
                             digits = digits.slice(1);
                           }
-                          setPhone(digits.slice(0, 10));
+                          const hadInvalidStart = /^[0-5]/.test(digits);
+                          digits = digits.replace(/^[0-5]+/, '').slice(0, 10);
+                          setPhone(digits);
+                          if (hadInvalidStart) {
+                            setFormError(
+                              'Indian mobile numbers must start with 6, 7, 8, or 9.'
+                            );
+                          } else if (/^[6-9]/.test(digits)) {
+                            setFormError((prev) =>
+                              prev.includes('mobile number') ||
+                              prev.includes('start with 6, 7, 8, or 9')
+                                ? ''
+                                : prev
+                            );
+                          }
                         }}
                         placeholder="9876543210"
                         inputMode="numeric"
-                        pattern="[0-9]{10}"
+                        pattern="[6-9][0-9]{9}"
+                        title="Enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9"
                         maxLength={10}
                         autoComplete="tel-national"
                         className="w-full min-w-0 bg-transparent px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant/70 focus:outline-none"

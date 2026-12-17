@@ -254,9 +254,21 @@ describe('AB GLOBAL Website — Diagnostics, Security, Responsiveness & Validati
     const phoneInput = form.querySelector('input[name="phone"]') as HTMLInputElement;
     const messageInput = form.querySelector('textarea[name="message"]') as HTMLTextAreaElement;
 
-    // 1. Phone numeric-only enforcement & +91 paste normalization
+    // 1. Phone numeric-only enforcement, 6-9 opening digit guard & +91 paste normalization
     fireEvent.change(phoneInput, { target: { value: 'abc!@#xyz' } });
     expect(phoneInput.value).toBe('');
+
+    for (const invalidLead of ['0', '1', '2', '3', '4', '5']) {
+      fireEvent.change(phoneInput, { target: { value: invalidLead } });
+      expect(phoneInput.value).toBe('');
+      expect(screen.getByRole('alert').textContent).toBe(
+        'Indian mobile numbers must start with 6, 7, 8, or 9.'
+      );
+    }
+
+    fireEvent.change(phoneInput, { target: { value: '6123456789' } });
+    expect(phoneInput.value).toBe('6123456789');
+    expect(screen.queryByRole('alert')).toBeNull();
 
     fireEvent.change(phoneInput, { target: { value: '+91 9876543210' } });
     expect(phoneInput.value).toBe('9876543210');
@@ -284,12 +296,19 @@ describe('AB GLOBAL Website — Diagnostics, Security, Responsiveness & Validati
     expect(screen.getByRole('alert').textContent).toBe('Please enter a valid email address.');
     expect(fetchMock).not.toHaveBeenCalled();
 
-    // 4. Short phone (<10 digits) validation
+    // 4. Short / invalid phone validation (must be 10 digits starting with 6, 7, 8, or 9)
     fireEvent.change(emailInput, { target: { value: 'hemraj@example.com' } });
     fireEvent.change(phoneInput, { target: { value: '98765' } });
     fireEvent.submit(form);
     expect(screen.getByRole('alert').textContent).toBe(
-      'Please enter a valid 10-digit phone number (numeric digits only after +91).'
+      'Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9.'
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    fireEvent.change(phoneInput, { target: { value: '1234567890' } });
+    fireEvent.submit(form);
+    expect(screen.getByRole('alert').textContent).toBe(
+      'Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9.'
     );
     expect(fetchMock).not.toHaveBeenCalled();
 
